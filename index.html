@@ -1,983 +1,220 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4fbff">
-  <title>무엇을 해요?</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --sky: #39a9e8;
-      --sky-dark: #1687c9;
-      --sky-light: #eaf7ff;
-      --ink: #18364b;
-      --muted: #527086;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: #fff;
-      color: var(--ink);
-      font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    }
-
-    .screen {
-      width: min(100%, 540px);
-    }
-
-    .screen[hidden] {
-      display: none;
-    }
-
-    .start-card,
-    .explanation-card {
-      width: 100%;
-      padding: clamp(30px, 7vw, 54px) 24px 38px;
-      text-align: center;
-      border: 1px solid #e3f2fb;
-      border-radius: 30px;
-      background: linear-gradient(180deg, #f7fcff 0%, #fff 72%);
-      box-shadow: 0 18px 55px rgba(48, 133, 180, .12);
-    }
-
-    .art {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 168px;
-      height: 150px;
-      margin: 0 auto 20px;
-      border-radius: 46% 54% 49% 51% / 48% 45% 55% 52%;
-      background: #e6f6ff;
-    }
-
-    .art svg {
-      width: 118px;
-      height: 118px;
-    }
-
-    .sparkle {
-      position: absolute;
-      color: #48afe8;
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .sparkle.one {
-      top: 16px;
-      right: 20px;
-    }
-
-    .sparkle.two {
-      bottom: 22px;
-      left: 16px;
-      font-size: 16px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.1rem, 8vw, 3rem);
-      line-height: 1.2;
-      letter-spacing: -.055em;
-      font-weight: 800;
-    }
-
-    .subtitle {
-      margin: 14px 0 28px;
-      color: var(--muted);
-      font-size: clamp(1rem, 4vw, 1.12rem);
-      line-height: 1.65;
-      word-break: keep-all;
-    }
-
-    .button-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .button {
-      min-width: 160px;
-      min-height: 56px;
-      padding: 14px 24px;
-      border: 0;
-      border-radius: 16px;
-      font: inherit;
-      font-size: 1.05rem;
-      font-weight: 750;
-      cursor: pointer;
-      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
-    }
-
-    .button-primary {
-      background: var(--sky);
-      color: #fff;
-      box-shadow: 0 7px 0 #218fc9, 0 12px 22px rgba(48, 155, 214, .22);
-    }
-
-    .button-primary:hover {
-      background: #279cdb;
-      transform: translateY(-2px);
-      box-shadow: 0 9px 0 #218fc9, 0 15px 24px rgba(48, 155, 214, .24);
-    }
-
-    .button-secondary {
-      border: 2px solid #9bd8f6;
-      background: #fff;
-      color: #176b9d;
-      box-shadow: 0 5px 14px rgba(48, 133, 180, .10);
-    }
-
-    .button-secondary:hover {
-      background: var(--sky-light);
-      transform: translateY(-2px);
-    }
-
-    .button:active {
-      transform: translateY(3px);
-    }
-
-    .button:focus-visible {
-      outline: 3px solid #85d1fa;
-      outline-offset: 5px;
-    }
-
-    .next-note {
-      max-height: 0;
-      margin: 0 auto;
-      padding: 0 16px;
-      overflow: hidden;
-      opacity: 0;
-      color: #176b9d;
-      background: var(--sky-light);
-      border-radius: 14px;
-      font-size: 1rem;
-      line-height: 1.5;
-      transition: max-height .35s ease, opacity .3s ease, margin .35s ease, padding .35s ease;
-    }
-
-    .next-note.visible {
-      max-height: 100px;
-      margin-top: 26px;
-      padding: 14px 16px;
-      opacity: 1;
-    }
-
-    .explanation-card {
-      padding: clamp(26px, 6vw, 42px) clamp(20px, 5vw, 36px);
-      text-align: left;
-    }
-
-    .explanation-card h1 {
-      margin-bottom: 26px;
-      text-align: center;
-      font-size: clamp(1.8rem, 6vw, 2.35rem);
-      letter-spacing: -.04em;
-    }
-
-    .section-title {
-      margin: 24px 0 10px;
-      color: #176b9d;
-      font-size: 1.2rem;
-      line-height: 1.4;
-      font-weight: 800;
-    }
-
-    .explanation-text {
-      margin: 0;
-      color: var(--ink);
-      font-size: 1.05rem;
-      line-height: 1.8;
-      word-break: keep-all;
-    }
-
-    .activity-list {
-      margin: 0;
-      padding-left: 1.5em;
-      color: var(--ink);
-      font-size: 1.05rem;
-      line-height: 1.9;
-    }
-
-    .rules-list {
-      margin: 12px 0 0;
-      padding: 16px 18px 16px 38px;
-      border-radius: 14px;
-      background: var(--sky-light);
-      color: var(--ink);
-      font-size: 1rem;
-      line-height: 1.8;
-      word-break: keep-all;
-    }
-
-    .rules-list li + li {
-      margin-top: 4px;
-    }
-
-    .heart-inline {
-      color: #e5485d;
-      white-space: nowrap;
-    }
-
-    .question-count {
-      margin: 22px 0 26px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--sky-light);
-      color: #176b9d;
-      text-align: center;
-      font-size: 1.05rem;
-      line-height: 1.6;
-      font-weight: 700;
-    }
-
-    .back-button-wrap {
-      text-align: center;
-    }
-
-    /* 퀴즈 화면 */
-    .quiz-card {
-      width: 100%;
-      padding: clamp(22px, 5vw, 36px);
-      border: 1px solid #e3f2fb;
-      border-radius: 26px;
-      background: linear-gradient(180deg, #f7fcff 0%, #fff 72%);
-      box-shadow: 0 18px 55px rgba(48, 133, 180, .12);
-    }
-
-    .quiz-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      color: var(--muted);
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .quiz-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .score-display {
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--sky-light);
-      color: #176b9d;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .heart-display {
-      color: #e5485d;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-      white-space: nowrap;
-    }
-
-    .quiz-progress {
-      height: 10px;
-      margin-bottom: 22px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #e6f3fb;
-    }
-
-    .quiz-progress-bar {
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--sky);
-      transition: width .25s ease;
-    }
-
-    .quiz-question {
-      margin: 0 0 16px;
-      text-align: center;
-      font-size: 1.25rem;
-      line-height: 1.5;
-      font-weight: 800;
-    }
-
-    .quiz-image-wrap {
-      display: grid;
-      place-items: center;
-      min-height: 230px;
-      margin-bottom: 18px;
-      padding: 14px;
-      border: 1px solid #e3f2fb;
-      border-radius: 20px;
-      background: #f4fbff;
-    }
-
-    .quiz-image {
-      display: block;
-      max-width: 100%;
-      width: min(100%, 360px);
-      height: 220px;
-      object-fit: contain;
-      border-radius: 12px;
-    }
-
-    .sentence-box {
-      margin: 0 0 18px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--sky-light);
-      color: #176b9d;
-      text-align: center;
-      font-size: clamp(1.2rem, 5vw, 1.5rem);
-      font-weight: 800;
-      line-height: 1.6;
-      word-break: keep-all;
-    }
-
-    .choices {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .choice-button {
-      min-height: 54px;
-      padding: 12px 14px;
-      border: 2px solid #b9e4f8;
-      border-radius: 14px;
-      background: #fff;
-      color: var(--ink);
-      font: inherit;
-      font-size: 1.05rem;
-      font-weight: 750;
-      cursor: pointer;
-      transition: background .15s ease, border-color .15s ease, transform .15s ease;
-    }
-
-    .choice-button:hover:not(:disabled) {
-      border-color: var(--sky);
-      background: var(--sky-light);
-      transform: translateY(-1px);
-    }
-
-    .choice-button:focus-visible {
-      outline: 3px solid #85d1fa;
-      outline-offset: 3px;
-    }
-
-    .choice-button:disabled {
-      cursor: default;
-      opacity: 1;
-    }
-
-    .choice-button.correct {
-      border-color: #31a66b;
-      background: #eaf8f0;
-      color: #17683d;
-    }
-
-    .choice-button.incorrect {
-      border-color: #e58c8c;
-      background: #fff0f0;
-      color: #9e3636;
-    }
-
-    .quiz-feedback {
-      min-height: 30px;
-      margin: 16px 0 10px;
-      text-align: center;
-      font-size: 1.05rem;
-      line-height: 1.5;
-      font-weight: 750;
-    }
-
-    .quiz-feedback.correct {
-      color: #17683d;
-    }
-
-    .quiz-feedback.incorrect {
-      color: #9e3636;
-    }
-
-    .quiz-action {
-      display: flex;
-      justify-content: center;
-      margin-top: 12px;
-    }
-
-    .quiz-action[hidden] {
-      display: none;
-    }
-
-    .completion-card,
-    .restart-card {
-      text-align: center;
-    }
-
-    .completion-card h1,
-    .restart-card h1 {
-      margin-bottom: 14px;
-      font-size: clamp(1.8rem, 6vw, 2.35rem);
-      letter-spacing: -.04em;
-    }
-
-    .completion-card p,
-    .restart-card p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 1.1rem;
-      line-height: 1.7;
-      word-break: keep-all;
-    }
-
-    .result-summary {
-      margin: 20px 0 24px;
-      padding: 16px;
-      border-radius: 14px;
-      background: var(--sky-light);
-      color: #176b9d;
-      font-size: 1.1rem;
-      font-weight: 750;
-      line-height: 1.9;
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 16px;
-      }
-
-      .start-card,
-      .explanation-card {
-        border-radius: 24px;
-      }
-
-      .art {
-        width: 148px;
-        height: 136px;
-      }
-
-      .button-row {
-        flex-direction: column;
-      }
-
-      .button {
-        width: 100%;
-      }
-
-      .explanation-card {
-        padding: 28px 20px;
-      }
-
-      .explanation-text,
-      .activity-list {
-        font-size: 1rem;
-      }
-
-      .quiz-card {
-        padding: 20px 16px;
-      }
-
-      .quiz-top {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .quiz-image-wrap {
-        min-height: 190px;
-      }
-
-      .quiz-image {
-        height: 180px;
-      }
-
-      .choices {
-        gap: 9px;
-      }
-
-      .choice-button {
-        min-height: 50px;
-        padding: 10px;
-        font-size: 1rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        transition-duration: .01ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무엇을 해요?</title>
+<style>
+:root{--sky:#39a9e8;--light:#eaf7ff;--ink:#18364b;--muted:#527086}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#fff;color:var(--ink);font-family:system-ui,"Malgun Gothic",sans-serif}
+.screen{width:min(100%,540px)}[hidden]{display:none!important}
+.card{padding:clamp(24px,6vw,44px);border:1px solid #e3f2fb;border-radius:26px;background:linear-gradient(#f7fcff,#fff 75%);box-shadow:0 18px 55px #3085b41f}
+.start{text-align:center}
+.art{width:145px;height:135px;margin:0 auto 20px;border-radius:48%;display:grid;place-items:center;background:#e6f6ff;color:var(--sky);font-size:65px}
+h1{margin:0;font-size:clamp(2rem,8vw,3rem);line-height:1.2}
+.subtitle{margin:14px 0 26px;color:var(--muted);line-height:1.7}
+.buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+button{min-height:52px;padding:12px 22px;border:0;border-radius:15px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:var(--sky);color:white;box-shadow:0 5px 0 #218fc9}
+.secondary{background:white;border:2px solid #9bd8f6;color:#176b9d}
+button:focus-visible{outline:3px solid #85d1fa;outline-offset:3px}
+.explanation h1,.result h1{font-size:clamp(1.8rem,6vw,2.3rem);text-align:center;margin-bottom:22px}
+.explanation p,.explanation ol,.explanation ul{font-size:1rem;line-height:1.8}
+.explanation ul{padding:16px 18px 16px 38px;background:var(--light);border-radius:14px}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-weight:700;color:var(--muted)}
+.score{background:var(--light);color:#176b9d;padding:8px 12px;border-radius:12px}
+.hearts{color:#e5485d;font-size:1.2rem;letter-spacing:2px}
+.progress{height:9px;background:#e6f3fb;border-radius:99px;margin-bottom:20px;overflow:hidden}
+.bar{height:100%;background:var(--sky);transition:width .2s}
+.question{font-size:1.2rem;text-align:center;line-height:1.5;margin:0 0 16px}
+.imagebox{min-height:210px;display:grid;place-items:center;padding:12px;margin-bottom:16px;border:1px solid #e3f2fb;border-radius:18px;background:#f4fbff}
+.imagebox img{width:min(100%,360px);height:210px;object-fit:contain}
+.sentence{margin:0 0 16px;padding:14px;background:var(--light);color:#176b9d;border-radius:14px;text-align:center;font-size:1.4rem;font-weight:800}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:white;border:2px solid #b9e4f8;color:var(--ink)}
+.choice.correct{background:#eaf8f0;border-color:#31a66b;color:#17683d}
+.choice.incorrect{background:#fff0f0;border-color:#e58c8c;color:#9e3636}
+.feedback{text-align:center;min-height:28px;font-weight:700;margin:14px 0}
+.result{text-align:center}
+.result p{line-height:1.8}
+.summary{background:var(--light);color:#176b9d;padding:16px;border-radius:14px;line-height:1.9;font-weight:700;margin:20px 0}
+@media(max-width:420px){.buttons{flex-direction:column}.buttons button{width:100%}.card{padding:22px 18px}.imagebox,.imagebox img{min-height:175px;height:175px}}
+</style>
 </head>
 <body>
-  <main>
-    <section class="screen" id="startScreen" aria-labelledby="appTitle">
-      <div class="start-card">
-        <div class="art" aria-hidden="true">
-          <span class="sparkle one">✦</span>
-          <span class="sparkle two">✧</span>
-          <svg viewBox="0 0 120 120" role="img" aria-label="말풍선과 그림 카드">
-            <rect
-              x="17"
-              y="28"
-              width="62"
-              height="69"
-              rx="13"
-              fill="#fff"
-              stroke="#75c7f1"
-              stroke-width="4"
-              transform="rotate(-8 48 62)"
-            />
-            <circle cx="48" cy="54" r="14" fill="#b9e8ff" />
-            <path d="M30 82c3-12 13-18 22-18s19 6 22 18" fill="#55b6e8" />
-            <path
-              d="M77 43h23a9 9 0 0 1 9 9v17a9 9 0 0 1-9 9h-7l-9 8v-8h-7a9 9 0 0 1-9-9V52a9 9 0 0 1 9-9Z"
-              fill="#39a9e8"
-            />
-            <circle cx="83" cy="61" r="2.5" fill="#fff" />
-            <circle cx="91" cy="61" r="2.5" fill="#fff" />
-            <circle cx="99" cy="61" r="2.5" fill="#fff" />
-          </svg>
-        </div>
+<main>
+<section class="screen" id="home">
+  <div class="card start">
+    <div class="art" aria-hidden="true">💬</div>
+    <h1>무엇을 해요?</h1>
+    <p class="subtitle">그림을 보고 알맞은 동사를 골라 보세요!</p>
+    <div class="buttons">
+      <button class="primary" id="start">게임 시작</button>
+      <button class="secondary" id="showInfo">설명</button>
+    </div>
+  </div>
+</section>
 
-        <h1 id="appTitle">무엇을 해요?</h1>
-        <p class="subtitle">그림을 보고 알맞은 동사를 골라 보세요!</p>
+<section class="screen" id="info" hidden>
+  <div class="card explanation">
+    <h1>퀴즈 안내</h1>
+    <p>이 퀴즈는 그림을 보고 그림 속 사람이 무엇을 하고 있는지 생각한 후, 알맞은 동사를 선택하는 활동입니다.</p>
+    <h2>학습 규칙</h2>
+    <ul>
+      <li>정답을 맞히면 10점을 획득합니다.</li>
+      <li>퀴즈 화면 상단에 하트 3개가 표시됩니다: ❤️❤️❤️</li>
+      <li>오답을 선택할 때마다 하트가 1개씩 사라집니다.</li>
+      <li>오답을 3회 선택하면 학습이 종료됩니다.</li>
+      <li>학습 종료 화면에서 '다시 시작하기'를 누르면 첫 화면으로 돌아갑니다.</li>
+    </ul>
+    <h2>활동 방법</h2>
+    <ol>
+      <li>그림을 자세히 살펴보세요.</li>
+      <li>그림 속 사람이 하는 행동을 생각해 보세요.</li>
+      <li>보기 중 알맞은 동사를 선택하세요.</li>
+      <li>정답을 확인하고 다음 문제로 넘어가세요.</li>
+    </ol>
+    <p>총 11문항으로 구성되어 있습니다.</p>
+    <div class="buttons"><button class="primary" id="back">처음으로 돌아가기</button></div>
+  </div>
+</section>
 
-        <div class="button-row">
-          <button
-            class="button button-primary"
-            id="startButton"
-            type="button"
-            aria-controls="quizScreen"
-          >
-            게임 시작
-          </button>
-          <button
-            class="button button-secondary"
-            id="explanationButton"
-            type="button"
-            aria-controls="explanationScreen"
-          >
-            설명
-          </button>
-        </div>
-      </div>
-    </section>
+<section class="screen" id="quiz" hidden>
+  <div class="card" id="questionCard">
+    <div class="quiz-top">
+      <span id="counter">1 / 11</span>
+      <span class="score" id="score">점수: 0점</span>
+      <span class="hearts" id="hearts" aria-label="남은 하트 3개">❤️❤️❤️</span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <h1 class="question">그림 속 인물은 무엇을 하고 있어요?</h1>
+    <div class="imagebox"><img id="picture" alt="행동 그림"></div>
+    <p class="sentence" id="sentence"></p>
+    <div class="choices" id="choices"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <div class="buttons"><button class="primary" id="next" hidden>다음 문제</button></div>
+  </div>
+  <div class="card result" id="finished" hidden>
+    <h1>퀴즈 완료!</h1>
+    <div class="summary"><div id="finalScore"></div><div id="correctCount"></div><div id="wrongCount"></div></div>
+    <button class="primary" id="homeAfterFinish">시작 화면으로</button>
+  </div>
+  <div class="card result" id="ended" hidden>
+    <h1>학습 종료</h1>
+    <p>아쉽지만 오답이 3회 누적되어 학습이 종료되었습니다.</p>
+    <div class="summary" id="endedScore"></div>
+    <button class="primary" id="restart">다시 시작하기</button>
+  </div>
+</section>
+</main>
+<script>
+"use strict";
 
-    <section class="screen" id="explanationScreen" aria-labelledby="explanationTitle" hidden>
-      <div class="explanation-card">
-        <h1 id="explanationTitle">퀴즈 안내</h1>
+const questions=[
+  {file:"Buy.png",sentence:"물건을 ____",answer:"사요"},
+  {file:"come.png",sentence:"집에 ____",answer:"와요"},
+  {file:"drink.png",sentence:"음료를 ____",answer:"마셔요"},
+  {file:"eat.png",sentence:"햄버거를 ____",answer:"먹어요"},
+  {file:"listen .png",sentence:"음악을 ____",answer:"들어요"},
+  {file:"look.png",sentence:"영화를 ____",answer:"봐요"},
+  {file:"play.png",sentence:"게임을 ____",answer:"해요"},
+  {file:"read .png",sentence:"책을 ____",answer:"읽어요"},
+  {file:"sleep .png",sentence:"잠을 ____",answer:"자요"},
+  {file:"work.png",sentence:"회사에서 ____",answer:"일해요"},
+  {file:"write.png",sentence:"편지를 ____",answer:"써요"}
+];
 
-        <p class="explanation-text">
-          이 퀴즈는 그림을 보고 그림 속 사람이 무엇을 하고 있는지 생각한 후,
-          알맞은 동사를 선택하는 활동입니다.
-        </p>
+const $=id=>document.getElementById(id);
+let order=[],index=0,score=0,wrong=0,correct=0,locked=false;
 
-        <h2 class="section-title">학습 규칙</h2>
-        <ul class="rules-list">
-          <li>정답을 맞히면 10점을 획득합니다.</li>
-          <li>퀴즈 화면 상단에 하트 3개가 표시됩니다: <span class="heart-inline">❤️❤️❤️</span></li>
-          <li>오답을 선택할 때마다 하트가 1개씩 사라집니다.</li>
-          <li>오답을 3회 선택하면 학습이 종료됩니다.</li>
-          <li>학습 종료 화면의 '다시 시작하기' 버튼을 누르면 앱의 첫 시작 화면으로 돌아갑니다.</li>
-        </ul>
+function shuffle(list){
+  const a=[...list];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
 
-        <h2 class="section-title">활동 방법</h2>
-        <ol class="activity-list">
-          <li>그림을 자세히 살펴보세요.</li>
-          <li>그림 속 사람이 하는 행동을 생각해 보세요.</li>
-          <li>보기 중 알맞은 동사를 선택하세요.</li>
-          <li>정답을 확인하고 다음 문제로 넘어가세요.</li>
-        </ol>
+function updateStatus(){
+  $("score").textContent="점수: "+score+"점";
+  const remaining=Math.max(0,3-wrong);
+  $("hearts").textContent="❤️".repeat(remaining);
+  $("hearts").setAttribute("aria-label","남은 하트 "+remaining+"개");
+}
 
-        <p class="question-count">총 11문항으로 구성되어 있습니다.</p>
+function startQuiz(){
+  order=shuffle(questions);
+  index=0;score=0;wrong=0;correct=0;locked=false;
+  $("home").hidden=true;$("info").hidden=true;$("quiz").hidden=false;
+  $("questionCard").hidden=false;$("finished").hidden=true;$("ended").hidden=true;
+  updateStatus();renderQuestion();window.scrollTo(0,0);
+}
 
-        <div class="back-button-wrap">
-          <button class="button button-primary" id="backButton" type="button">
-            처음으로 돌아가기
-          </button>
-        </div>
-      </div>
-    </section>
+function renderQuestion(){
+  locked=false;
+  const q=order[index];
+  $("counter").textContent=(index+1)+" / 11";
+  $("bar").style.width=(index/11*100)+"%";
+  $("picture").src=q.file;
+  $("picture").alt=q.file+" 그림";
+  $("sentence").textContent=q.sentence;
+  $("feedback").textContent="";
+  $("next").hidden=true;
+  $("choices").replaceChildren();
 
-    <section class="screen" id="quizScreen" aria-labelledby="quizHeading" hidden>
-      <div class="quiz-card" id="questionCard">
-        <div class="quiz-top">
-          <span id="questionCounter">1 / 11</span>
-          <div class="quiz-status">
-            <span class="score-display" id="scoreDisplay">점수: 0점</span>
-            <span
-              class="heart-display"
-              id="heartDisplay"
-              role="img"
-              aria-label="남은 하트 3개"
-            >❤️❤️❤️</span>
-          </div>
-        </div>
+  const options=shuffle([q.answer,...shuffle(questions.filter(x=>x.answer!==q.answer)).slice(0,3).map(x=>x.answer)]);
+  options.forEach(answer=>{
+    const button=document.createElement("button");
+    button.className="choice";button.type="button";button.textContent=answer;
+    button.addEventListener("click",()=>choose(button,answer,q.answer));
+    $("choices").appendChild(button);
+  });
+}
 
-        <div
-          class="quiz-progress"
-          role="progressbar"
-          aria-label="퀴즈 진행 상황"
-          aria-valuemin="0"
-          aria-valuemax="11"
-          aria-valuenow="0"
-          id="progressTrack"
-        >
-          <div class="quiz-progress-bar" id="progressBar"></div>
-        </div>
+function choose(button,choice,answer){
+  if(locked)return;
+  locked=true;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===answer)b.classList.add("correct");
+  });
 
-        <h1 class="quiz-question" id="quizHeading" tabindex="-1">
-          그림 속 인물은 무엇을 하고 있어요?
-        </h1>
-
-        <div class="quiz-image-wrap">
-          <img class="quiz-image" id="quizImage" src="" alt="행동 그림">
-        </div>
-
-        <p class="sentence-box" id="sentenceText" aria-label="빈칸 문장"></p>
-
-        <div class="choices" id="choices" aria-label="정답 선택지"></div>
-        <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
-
-        <div class="quiz-action" id="nextAction" hidden>
-          <button class="button button-primary" id="nextButton" type="button">
-            다음 문제
-          </button>
-        </div>
-      </div>
-
-      <div class="quiz-card completion-card" id="completionCard" hidden>
-        <h1>퀴즈 완료!</h1>
-        <div class="result-summary">
-          <div id="finalScore">최종 점수: 0점 / 110점</div>
-          <div id="correctCount">정답 개수: 0개 / 11개</div>
-          <div id="wrongCount">오답 개수: 0개</div>
-        </div>
-        <button class="button button-primary" id="returnToStartButton" type="button">
-          시작 화면으로
-        </button>
-      </div>
-
-      <div class="quiz-card restart-card" id="restartCard" hidden>
-        <h1>학습 종료</h1>
-        <p>아쉽지만 오답이 3회 누적되어 학습이 종료되었습니다.</p>
-        <div class="result-summary" id="failedScore">현재 점수: 0점</div>
-        <button class="button button-primary" id="restartButton" type="button">
-          다시 시작하기
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    "use strict";
-
-    const startScreen = document.getElementById("startScreen");
-    const explanationScreen = document.getElementById("explanationScreen");
-    const quizScreen = document.getElementById("quizScreen");
-
-    const startButton = document.getElementById("startButton");
-    const explanationButton = document.getElementById("explanationButton");
-    const backButton = document.getElementById("backButton");
-
-    startButton.addEventListener("click", function () {
-      startScreen.hidden = true;
-      explanationScreen.hidden = true;
-      quizScreen.hidden = false;
-
-      startQuiz();
-      window.scrollTo(0, 0);
-    });
-
-    explanationButton.addEventListener("click", function () {
-      startScreen.hidden = true;
-      explanationScreen.hidden = false;
-      quizScreen.hidden = true;
-      window.scrollTo(0, 0);
-    });
-
-    backButton.addEventListener("click", function () {
-      explanationScreen.hidden = true;
-      quizScreen.hidden = true;
-      startScreen.hidden = false;
-      window.scrollTo(0, 0);
-      explanationButton.focus();
-    });
-
-    const questions = [
-      { image: "Buy.png", sentence: "물건을 ____", answer: "사요" },
-      { image: "come.png", sentence: "집에 ____", answer: "와요" },
-      { image: "drink.png", sentence: "음료를 ____", answer: "마셔요" },
-      { image: "eat.png", sentence: "햄버거를 ____", answer: "먹어요" },
-      { image: "listen .png", sentence: "음악을 ____", answer: "들어요" },
-      { image: "look.png", sentence: "영화를 ____", answer: "봐요" },
-      { image: "play.png", sentence: "게임을 ____", answer: "해요" },
-      { image: "read .png", sentence: "책을 ____", answer: "읽어요" },
-      { image: "sleep .png", sentence: "잠을 ____", answer: "자요" },
-      { image: "work.png", sentence: "회사에서 ____", answer: "일해요" },
-      { image: "write.png", sentence: "편지를 ____", answer: "써요" }
-    ];
-
-    const allAnswers = questions.map(function (question) {
-      return question.answer;
-    });
-
-    const questionCard = document.getElementById("questionCard");
-    const completionCard = document.getElementById("completionCard");
-    const restartCard = document.getElementById("restartCard");
-    const quizImage = document.getElementById("quizImage");
-    const sentenceText = document.getElementById("sentenceText");
-    const questionCounter = document.getElementById("questionCounter");
-    const progressTrack = document.getElementById("progressTrack");
-    const progressBar = document.getElementById("progressBar");
-    const scoreDisplay = document.getElementById("scoreDisplay");
-    const heartDisplay = document.getElementById("heartDisplay");
-    const choices = document.getElementById("choices");
-    const quizFeedback = document.getElementById("quizFeedback");
-    const nextAction = document.getElementById("nextAction");
-    const nextButton = document.getElementById("nextButton");
-    const returnToStartButton = document.getElementById("returnToStartButton");
-    const restartButton = document.getElementById("restartButton");
-    const finalScore = document.getElementById("finalScore");
-    const correctCount = document.getElementById("correctCount");
-    const wrongCount = document.getElementById("wrongCount");
-    const failedScore = document.getElementById("failedScore");
-
-    let shuffledQuestions = [];
-    let currentQuestionIndex = 0;
-    let answered = false;
-    let score = 0;
-    let wrongAnswers = 0;
-    let correctAnswers = 0;
-
-    function shuffleQuestions(source) {
-      const result = source.slice();
-
-      for (let i = result.length - 1; i > 0; i -= 1) {
-        const randomIndex = Math.floor(Math.random() * (i + 1));
-        [result[i], result[randomIndex]] = [result[randomIndex], result[i]];
-      }
-
-      return result;
+  if(choice===answer){
+    score+=10;correct++;updateStatus();
+    $("feedback").textContent="정답이에요!";
+  }else{
+    wrong++;updateStatus();button.classList.add("incorrect");
+    $("feedback").textContent="아쉬워요. 정답은 '"+answer+"'예요.";
+    if(wrong>=3){
+      $("questionCard").hidden=true;$("ended").hidden=false;
+      $("endedScore").textContent="현재까지 획득한 점수: "+score+"점";
+      return;
     }
+  }
+  $("next").textContent=index===10?"결과 보기":"다음 문제";
+  $("next").hidden=false;
+}
 
-    function updateScoreDisplay() {
-      scoreDisplay.textContent = "점수: " + score + "점";
-    }
+$("next").addEventListener("click",()=>{
+  index++;
+  if(index>=11){
+    $("questionCard").hidden=true;$("finished").hidden=false;
+    $("bar").style.width="100%";
+    $("finalScore").textContent="최종 점수: "+score+"점 / 110점";
+    $("correctCount").textContent="정답 개수: "+correct+"개 / 11개";
+    $("wrongCount").textContent="오답 개수: "+wrong+"개";
+    return;
+  }
+  renderQuestion();
+});
 
-    function updateHeartDisplay() {
-      const remainingHearts = Math.max(0, 3 - wrongAnswers);
-      heartDisplay.textContent = "❤️".repeat(remainingHearts);
-      heartDisplay.setAttribute(
-        "aria-label",
-        "남은 하트 " + remainingHearts + "개"
-      );
-    }
-
-    function startQuiz() {
-      score = 0;
-      wrongAnswers = 0;
-      correctAnswers = 0;
-      currentQuestionIndex = 0;
-      answered = false;
-      shuffledQuestions = shuffleQuestions(questions);
-
-      questionCard.hidden = false;
-      completionCard.hidden = true;
-      restartCard.hidden = true;
-
-      updateScoreDisplay();
-      updateHeartDisplay();
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      const question = shuffledQuestions[currentQuestionIndex];
-      const questionNumber = currentQuestionIndex + 1;
-
-      answered = false;
-
-      questionCounter.textContent =
-        questionNumber + " / " + shuffledQuestions.length;
-
-      progressTrack.setAttribute(
-        "aria-valuenow",
-        String(currentQuestionIndex)
-      );
-
-      progressBar.style.width =
-        (currentQuestionIndex / shuffledQuestions.length * 100) + "%";
-
-      quizImage.src = question.image;
-      quizImage.alt = "문제 그림 " + questionNumber;
-      sentenceText.textContent = question.sentence;
-
-      choices.replaceChildren();
-
-      quizFeedback.textContent = "";
-      quizFeedback.className = "quiz-feedback";
-      nextAction.hidden = true;
-
-      const distractors = allAnswers.filter(function (answer) {
-        return answer !== question.answer;
-      });
-
-      const selectedDistractors = shuffleQuestions(distractors).slice(0, 3);
-      const options = shuffleQuestions(
-        [question.answer].concat(selectedDistractors)
-      );
-
-      options.forEach(function (option) {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "choice-button";
-        button.textContent = option;
-
-        button.addEventListener("click", function () {
-          selectAnswer(button, option, question.answer);
-        });
-
-        choices.appendChild(button);
-      });
-    }
-
-    function endQuizForMistakes() {
-      questionCard.hidden = true;
-      completionCard.hidden = true;
-      restartCard.hidden = false;
-      failedScore.textContent = "현재까지 획득한 점수: " + score + "점";
-      restartButton.focus();
-    }
-
-    function selectAnswer(selectedButton, selectedAnswer, correctAnswer) {
-      if (answered) {
-        return;
-      }
-
-      answered = true;
-
-      const choiceButtons = choices.querySelectorAll(".choice-button");
-
-      choiceButtons.forEach(function (button) {
-        button.disabled = true;
-
-        if (button.textContent === correctAnswer) {
-          button.classList.add("correct");
-        }
-      });
-
-      if (selectedAnswer === correctAnswer) {
-        score += 10;
-        correctAnswers += 1;
-        updateScoreDisplay();
-
-        quizFeedback.textContent = "정답이에요!";
-        quizFeedback.classList.add("correct");
-
-        nextAction.hidden = false;
-        nextButton.textContent =
-          currentQuestionIndex === shuffledQuestions.length - 1
-            ? "결과 보기"
-            : "다음 문제";
-
-        nextButton.focus();
-        return;
-      }
-
-      wrongAnswers += 1;
-      updateHeartDisplay();
-
-      selectedButton.classList.add("incorrect");
-      quizFeedback.textContent =
-        "아쉬워요. 정답은 '" + correctAnswer + "'예요.";
-      quizFeedback.classList.add("incorrect");
-
-      if (wrongAnswers >= 3) {
-        endQuizForMistakes();
-        return;
-      }
-
-      nextAction.hidden = false;
-      nextButton.textContent =
-        currentQuestionIndex === shuffledQuestions.length - 1
-          ? "결과 보기"
-          : "다음 문제";
-
-      nextButton.focus();
-    }
-
-    function showFinalResult() {
-      questionCard.hidden = true;
-      completionCard.hidden = false;
-      restartCard.hidden = true;
-
-      finalScore.textContent = "최종 점수: " + score + "점 / 110점";
-      correctCount.textContent =
-        "정답 개수: " + correctAnswers + "개 / 11개";
-      wrongCount.textContent = "오답 개수: " + wrongAnswers + "개";
-
-      returnToStartButton.focus();
-    }
-
-    nextButton.addEventListener("click", function () {
-      currentQuestionIndex += 1;
-
-      if (currentQuestionIndex >= shuffledQuestions.length) {
-        progressTrack.setAttribute(
-          "aria-valuenow",
-          String(shuffledQuestions.length)
-        );
-        progressBar.style.width = "100%";
-        showFinalResult();
-        return;
-      }
-
-      renderQuestion();
-      document.getElementById("quizHeading").focus();
-    });
-
-    returnToStartButton.addEventListener("click", function () {
-      quizScreen.hidden = true;
-      startScreen.hidden = false;
-
-      window.scrollTo(0, 0);
-      startButton.focus();
-    });
-
-    restartButton.addEventListener("click", function () {
-      score = 0;
-      wrongAnswers = 0;
-      correctAnswers = 0;
-      currentQuestionIndex = 0;
-      answered = false;
-      shuffledQuestions = [];
-
-      questionCard.hidden = true;
-      completionCard.hidden = true;
-      restartCard.hidden = true;
-      quizScreen.hidden = true;
-      startScreen.hidden = false;
-
-      updateScoreDisplay();
-      updateHeartDisplay();
-      window.scrollTo(0, 0);
-      startButton.focus();
-    });
-  </script>
+$("start").addEventListener("click",startQuiz);
+$("showInfo").addEventListener("click",()=>{$("home").hidden=true;$("info").hidden=false});
+$("back").addEventListener("click",()=>{$("info").hidden=true;$("home").hidden=false});
+$("homeAfterFinish").addEventListener("click",()=>{$("quiz").hidden=true;$("home").hidden=false});
+$("restart").addEventListener("click",()=>{$("quiz").hidden=true;$("home").hidden=false;score=0;wrong=0;correct=0;order=[];index=0;updateStatus()});
+</script>
 </body>
 </html>
